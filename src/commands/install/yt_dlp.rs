@@ -1,6 +1,7 @@
 use crate::i18n::{
-    ERR_COMMAND_FAILED, ERR_START_PROGRAM, INSTALL_FAIL, YT_BREW_MISSING, YT_INSTALLING, YT_PATH,
-    YT_TOOL_INSTALLED, YT_TOOL_MISSING, YT_TOOL_OK, tr, trf,
+    ERR_COMMAND_FAILED, ERR_START_PROGRAM, INSTALL_FAIL, UPDATE_TOOL_DONE, UPDATE_TOOL_FAIL,
+    UPDATE_TOOL_SKIP, UPDATE_TOOL_UPDATING, UPDATE_TOOLS_DONE, UPDATE_TOOLS_START, YT_BREW_MISSING,
+    YT_INSTALLING, YT_PATH, YT_TOOL_INSTALLED, YT_TOOL_MISSING, YT_TOOL_OK, tr, trf,
 };
 use std::path::Path;
 use std::process::{Command, Stdio};
@@ -68,6 +69,153 @@ pub fn yt_dlp_bin() -> Result<String, String> {
 
 pub fn spotdl_bin() -> Result<String, String> {
     resolve_tool(SPOTDL, &["--version"]).ok_or_else(|| trf(&YT_PATH, &[("tool", SPOTDL)]))
+}
+
+/// Update every tool managed by `d` that is currently installed:
+/// `yt-dlp` + `ffmpeg` (+ `pipx` itself) via Homebrew, `spotdl` via pipx.
+/// Missing tools are skipped — this never installs anything new.
+pub fn update_managed_tools() -> Result<(), String> {
+    println!("{}", tr(&UPDATE_TOOLS_START));
+
+    let mut failures: Vec<String> = Vec::new();
+
+    // — Brew-managed tools: yt-dlp, ffmpeg, pipx —
+    let brew_candidates: &[(&str, &[&str])] = &[
+        (YT_DLP, &["--version"]),
+        (FFMPEG, &["-version"]),
+        (PIPX, &["--version"]),
+    ];
+    let installed_via_brew: Vec<&str> = brew_candidates
+        .iter()
+        .filter(|(name, version_args)| resolve_tool(name, version_args).is_some())
+        .filter(|(name, _)| brew_owns(name))
+        .map(|(name, _)| *name)
+        .collect();
+
+    // yt-dlp installed but NOT via brew (e.g. standalone binary): try `yt-dlp -U`.
+    let yt_dlp_installed = resolve_tool(YT_DLP, &["--version"]).is_some();
+    let yt_dlp_standalone = yt_dlp_installed && !installed_via_brew.contains(&YT_DLP);
+
+    if !installed_via_brew.is_empty() {
+        match resolve_tool("brew", &["--version"]) {
+            None => {
+                let msg = tr(&YT_BREW_MISSING).to_string();
+                for tool in &installed_via_brew {
+                    println!(
+                        "{}",
+                        trf(&UPDATE_TOOL_FAIL, &[("tool", tool), ("error", &msg)])
+                    );
+                    failures.push(format!("{tool}: {msg}"));
+                }
+            }
+            Some(brew) => {
+                // Best-effort `brew update` — a formulae-fetch failure
+                // must not block the actual upgrades.
+                let _ = Command::new(&brew)
+                    .arg("update")
+                    .env("PATH", augmented_path())
+                    .stdin(Stdio::null())
+                    .stdout(Stdio::inherit())
+                    .stderr(Stdio::inherit())
+                    .status();
+                let tools_label = installed_via_brew.join(", ");
+                println!("{}", trf(&UPDATE_TOOL_UPDATING, &[("tool", &tools_label)]));
+                let mut args = vec!["upgrade"];
+                args.extend(installed_via_brew.iter().copied());
+                match run_command_inherit(&brew, &args) {
+                    Ok(()) => {
+                        for tool in &installed_via_brew {
+                            println!("{}", trf(&UPDATE_TOOL_DONE, &[("tool", tool)]));
+                        }
+                    }
+                    Err(error) => {
+                        println!(
+                            "{}",
+                            trf(
+                                &UPDATE_TOOL_FAIL,
+                                &[("tool", &tools_label), ("error", &error)]
+                            )
+                        );
+                        failures.push(format!("{tools_label}: {error}"));
+                    }
+                }
+            }
+        }
+    }
+
+    if yt_dlp_standalone {
+        match resolve_tool(YT_DLP, &["--version"]) {
+            Some(bin) => {
+                println!("{}", trf(&UPDATE_TOOL_UPDATING, &[("tool", YT_DLP)]));
+                match run_command_inherit(&bin, &["-U"]) {
+                    Ok(()) => println!("{}", trf(&UPDATE_TOOL_DONE, &[("tool", YT_DLP)])),
+                    Err(error) => {
+                        println!(
+                            "{}",
+                            trf(&UPDATE_TOOL_FAIL, &[("tool", YT_DLP), ("error", &error)])
+                        );
+                        failures.push(format!("{YT_DLP}: {error}"));
+                    }
+                }
+            }
+            None => println!("{}", trf(&UPDATE_TOOL_SKIP, &[("tool", YT_DLP)])),
+        }
+    } else if resolve_tool(YT_DLP, &["--version"]).is_none() {
+        println!("{}", trf(&UPDATE_TOOL_SKIP, &[("tool", YT_DLP)]));
+    }
+
+    if resolve_tool(FFMPEG, &["-version"]).is_none() {
+        println!("{}", trf(&UPDATE_TOOL_SKIP, &[("tool", FFMPEG)]));
+    }
+
+    // — spotdl via pipx —
+    match resolve_tool(SPOTDL, &["--version"]) {
+        None => println!("{}", trf(&UPDATE_TOOL_SKIP, &[("tool", SPOTDL)])),
+        Some(_) => match resolve_tool(PIPX, &["--version"]) {
+            None => {
+                let msg = trf(&YT_PATH, &[("tool", PIPX)]);
+                println!(
+                    "{}",
+                    trf(&UPDATE_TOOL_FAIL, &[("tool", SPOTDL), ("error", &msg)])
+                );
+                failures.push(format!("{SPOTDL}: {msg}"));
+            }
+            Some(pipx) => {
+                println!("{}", trf(&UPDATE_TOOL_UPDATING, &[("tool", SPOTDL)]));
+                match run_command_inherit(&pipx, &["upgrade", SPOTDL]) {
+                    Ok(()) => println!("{}", trf(&UPDATE_TOOL_DONE, &[("tool", SPOTDL)])),
+                    Err(error) => {
+                        println!(
+                            "{}",
+                            trf(&UPDATE_TOOL_FAIL, &[("tool", SPOTDL), ("error", &error)])
+                        );
+                        failures.push(format!("{SPOTDL}: {error}"));
+                    }
+                }
+            }
+        },
+    }
+
+    if failures.is_empty() {
+        println!("{}", tr(&UPDATE_TOOLS_DONE));
+        Ok(())
+    } else {
+        Err(failures.join("; "))
+    }
+}
+
+fn brew_owns(tool: &str) -> bool {
+    let Some(brew) = resolve_tool("brew", &["--version"]) else {
+        return false;
+    };
+    Command::new(&brew)
+        .args(["list", "--formula", tool])
+        .env("PATH", augmented_path())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status()
+        .map(|status| status.success())
+        .unwrap_or(false)
 }
 
 fn ensure_packages(packages: &[Pkg]) -> Result<(), String> {

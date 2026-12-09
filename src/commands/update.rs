@@ -4,7 +4,8 @@ use crate::i18n::{
     UPDATE_CHMOD_START, UPDATE_CURL_START, UPDATE_DOWNLOAD_FAIL, UPDATE_DOWNLOADING,
     UPDATE_EXE_PATH, UPDATE_FAIL, UPDATE_NEW_VERSION, UPDATE_NO_ASSET_NAME, UPDATE_NO_ASSETS,
     UPDATE_NO_TAG, UPDATE_NO_URL, UPDATE_OK, UPDATE_REPLACE_FAIL, UPDATE_SHA256_FAIL,
-    UPDATE_SHA256_START, UPDATE_SUDO, UPDATE_SUDO_FAIL, UPDATE_UP_TO_DATE, tr, trf,
+    UPDATE_SHA256_START, UPDATE_SUDO, UPDATE_SUDO_FAIL, UPDATE_TOOLS_FAIL, UPDATE_UNKNOWN_TARGET,
+    UPDATE_UP_TO_DATE, tr, trf,
 };
 use std::env;
 use std::fs;
@@ -23,10 +24,28 @@ struct LatestRelease {
     checksum_url: Option<String>,
 }
 
-pub fn run() {
+pub fn run(all_flag: bool, target: Option<String>) {
+    let target_all = target
+        .as_deref()
+        .is_some_and(|t| t.eq_ignore_ascii_case("all"));
+    if let Some(target) = target {
+        if !target.eq_ignore_ascii_case("all") {
+            eprintln!("{}", trf(&UPDATE_UNKNOWN_TARGET, &[("target", &target)]));
+            std::process::exit(1);
+        }
+    }
+    let update_tools = all_flag || target_all;
+
     if let Err(error) = update_binary() {
         eprintln!("{}", trf(&UPDATE_FAIL, &[("error", &error)]));
         std::process::exit(1);
+    }
+
+    if update_tools {
+        if let Err(error) = crate::commands::install::update_managed_tools() {
+            eprintln!("{}", trf(&UPDATE_TOOLS_FAIL, &[("error", &error)]));
+            std::process::exit(1);
+        }
     }
 }
 

@@ -8,4 +8,6 @@ pub fn run(command: InstallCommands) {
     }
 }
 
-pub(crate) use yt_dlp::{ensure_spotdl, ensure_yt_dlp_and_ffmpeg, spotdl_bin, yt_dlp_bin};
+pub(crate) use yt_dlp::{
+    ensure_spotdl, ensure_yt_dlp_and_ffmpeg, spotdl_bin, update_managed_tools, yt_dlp_bin,
+};

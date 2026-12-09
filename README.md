@@ -55,6 +55,7 @@ Checks GitHub Releases, downloads only if a newer version exists, verifies the S
 
 ```bash
 d update
+d update all   # also update yt-dlp, ffmpeg, spotdl
 ```
 
 ### Local IP
@@ -182,6 +183,7 @@ Help text, prompts, and command messages are all localized.
 | `d ip` | Print local (LAN) IP address |
 | `d push <message…>` | `git add -A` + commit + push current branch |
 | `d update` | Install latest version from GitHub Releases (checksum-verified) |
+| `d update all` | Same, plus update managed tools (yt-dlp, ffmpeg, spotdl) |
 | `d git setup` | Interactive git + GitHub repo setup via `gh` |
 | `d git fix` | Remove ignore-but-tracked files from the index |
 | `d git update` | Pull latest changes for the current branch |
@@ -253,7 +255,7 @@ CLI parsing uses [`clap`](https://crates.io/crates/clap).
 
 ## Info
 
-- **Version:** 1.5.0
+- **Version:** 1.6.0
 - **MSRV:** 1.85
 - **Author:** Dezső Benedek
 - **Repo / docs:** [github.com/DezBenedek/d](https://github.com/DezBenedek/d)

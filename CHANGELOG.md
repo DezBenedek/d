@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.6.0] - 2026-12-09
+
+### Added
+- `d update all` (or `d update --all`) — after updating `d` itself, also updates managed tools: `yt-dlp` + `ffmpeg` (+ `pipx` itself) via Homebrew, `spotdl` via `pipx` (`yt-dlp -U` fallback for non-brew installs; missing tools are skipped, nothing new is installed)
+
 ## [1.5.0] - 2026-11-23
 
 ### Added

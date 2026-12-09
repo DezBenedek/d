@@ -8,7 +8,8 @@ use super::{
     CMD_GIT_SETUP, CMD_GIT_UPDATE, CMD_INSTALL, CMD_INSTALL_YT_DLP, CMD_IP, CMD_KILLPORT,
     CMD_KILLPORT_NUMBER, CMD_MACOS, CMD_MACOS_DOCK, CMD_MACOS_FLUSHDNS, CMD_MACOS_RESET,
     CMD_MACOS_START, CMD_PORT, CMD_PORT_NUMBER, CMD_PUSH, CMD_PUSH_MSG, CMD_SERVE, CMD_SERVE_DIR,
-    CMD_SERVE_PORT, CMD_SYS, CMD_UPDATE, CMD_VERSION, FLAG_AUTHORS, FLAG_DOC, FLAG_LANG, tr,
+    CMD_SERVE_PORT, CMD_SYS, CMD_UPDATE, CMD_UPDATE_ALL_FLAG, CMD_UPDATE_TARGET, CMD_VERSION,
+    FLAG_AUTHORS, FLAG_DOC, FLAG_LANG, tr,
 };
 
 pub fn apply_translations(cmd: Command) -> Command {
@@ -32,7 +33,11 @@ pub fn apply_translations(cmd: Command) -> Command {
         })
         .mut_subcommand("sys", |c| c.about(tr(&CMD_SYS)))
         .mut_subcommand("version", |c| c.about(tr(&CMD_VERSION)))
-        .mut_subcommand("update", |c| c.about(tr(&CMD_UPDATE)))
+        .mut_subcommand("update", |c| {
+            c.about(tr(&CMD_UPDATE))
+                .mut_arg("all", |arg| arg.help(tr(&CMD_UPDATE_ALL_FLAG)))
+                .mut_arg("target", |arg| arg.help(tr(&CMD_UPDATE_TARGET)))
+        })
         .mut_subcommand("push", |c| {
             c.about(tr(&CMD_PUSH))
                 .mut_arg("message", |arg| arg.help(tr(&CMD_PUSH_MSG)))

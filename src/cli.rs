@@ -46,7 +46,14 @@ pub enum Commands {
     /// Print the CLI version
     Version,
     /// Download and install the latest version (github.com/DezBenedek/d)
-    Update,
+    Update {
+        /// Also update tools installed by d (yt-dlp, ffmpeg, spotdl). Same as `d update all`.
+        #[arg(short, long)]
+        all: bool,
+        /// Update target: `all` also updates tools installed by d (yt-dlp, ffmpeg, spotdl)
+        #[arg(value_name = "TARGET")]
+        target: Option<String>,
+    },
     /// git add -A + commit + push to the current branch
     Push {
         /// Commit message (multiple words are joined automatically)

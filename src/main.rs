@@ -37,7 +37,7 @@ fn main() {
         Some(Commands::Version) => {
             println!("d {}", env!("CARGO_PKG_VERSION"));
         }
-        Some(Commands::Update) => commands::update::run(),
+        Some(Commands::Update { all, target }) => commands::update::run(all, target),
         Some(Commands::Push { message }) => commands::push::run(message),
         Some(Commands::Git { command }) => commands::git::run(command),
         Some(Commands::Macos { command }) => commands::macos::run(command),

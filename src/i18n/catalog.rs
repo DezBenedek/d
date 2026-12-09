@@ -120,14 +120,14 @@ pub const CMD_VERSION: Catalog = cat! {
 };
 
 pub const CMD_UPDATE: Catalog = cat! {
-    en: "Download and install the latest version (github.com/DezBenedek/d)",
-    hu: "A legújabb verzió letöltése és telepítése (github.com/DezBenedek/d)",
-    de: "Neueste Version herunterladen und installieren (github.com/DezBenedek/d)",
-    es: "Descargar e instalar la última versión (github.com/DezBenedek/d)",
-    it: "Scarica e installa l'ultima versione (github.com/DezBenedek/d)",
-    zh: "下载并安装最新版本 (github.com/DezBenedek/d)",
-    ru: "Скачать и установить последнюю версию (github.com/DezBenedek/d)",
-    uk: "Завантажити й встановити найновішу версію (github.com/DezBenedek/d)",
+    en: "Download and install the latest version (github.com/DezBenedek/d). Use `all` to also update managed tools",
+    hu: "A legújabb verzió letöltése és telepítése (github.com/DezBenedek/d). Az `all` a kezelt eszközöket is frissíti",
+    de: "Neueste Version herunterladen und installieren (github.com/DezBenedek/d). Mit `all` auch verwaltete Tools aktualisieren",
+    es: "Descargar e instalar la última versión (github.com/DezBenedek/d). Con `all` también se actualizan las herramientas gestionadas",
+    it: "Scarica e installa l'ultima versione (github.com/DezBenedek/d). Con `all` aggiorna anche gli strumenti gestiti",
+    zh: "下载并安装最新版本 (github.com/DezBenedek/d)。使用 `all` 还会更新托管工具",
+    ru: "Скачать и установить последнюю версию (github.com/DezBenedek/d). С `all` также обновляются управляемые инструменты",
+    uk: "Завантажити й встановити найновішу версію (github.com/DezBenedek/d). З `all` також оновлюються керовані інструменти",
 };
 
 pub const CMD_PUSH: Catalog = cat! {
@@ -1271,6 +1271,116 @@ pub const UPDATE_SUDO_FAIL: Catalog = cat! {
     zh: "sudo 替换失败：{error}",
     ru: "замена через sudo не удалась: {error}",
     uk: "заміна через sudo не вдалася: {error}",
+};
+
+pub const CMD_UPDATE_ALL_FLAG: Catalog = cat! {
+    en: "Also update tools installed by d (yt-dlp, ffmpeg, spotdl)",
+    hu: "A d által telepített eszközök frissítése is (yt-dlp, ffmpeg, spotdl)",
+    de: "Auch von d installierte Tools aktualisieren (yt-dlp, ffmpeg, spotdl)",
+    es: "Actualizar también las herramientas instaladas por d (yt-dlp, ffmpeg, spotdl)",
+    it: "Aggiorna anche gli strumenti installati da d (yt-dlp, ffmpeg, spotdl)",
+    zh: "同时更新由 d 安装的工具（yt-dlp、ffmpeg、spotdl）",
+    ru: "Также обновить инструменты, установленные d (yt-dlp, ffmpeg, spotdl)",
+    uk: "Також оновити інструменти, встановлені d (yt-dlp, ffmpeg, spotdl)",
+};
+
+pub const CMD_UPDATE_TARGET: Catalog = cat! {
+    en: "Update target: `all` also updates tools installed by d",
+    hu: "Frissítési cél: az `all` a d által telepített eszközöket is frissíti",
+    de: "Update-Ziel: `all` aktualisiert auch von d installierte Tools",
+    es: "Objetivo: `all` también actualiza las herramientas instaladas por d",
+    it: "Obiettivo: `all` aggiorna anche gli strumenti installati da d",
+    zh: "更新目标：`all` 还会更新由 d 安装的工具",
+    ru: "Цель: `all` также обновляет инструменты, установленные d",
+    uk: "Ціль: `all` також оновлює інструменти, встановлені d",
+};
+
+pub const UPDATE_UNKNOWN_TARGET: Catalog = cat! {
+    en: "Unknown update target: {target} (did you mean `d update all`?)",
+    hu: "Ismeretlen frissítési cél: {target} (talán `d update all`?)",
+    de: "Unbekanntes Update-Ziel: {target} (meintest du `d update all`?)",
+    es: "Objetivo desconocido: {target} (¿quisiste decir `d update all`?)",
+    it: "Obiettivo sconosciuto: {target} (intendevi `d update all`?)",
+    zh: "未知的更新目标：{target}（是指 `d update all` 吗？）",
+    ru: "Неизвестная цель обновления: {target} (возможно, `d update all`?)",
+    uk: "Невідома ціль оновлення: {target} (можливо, `d update all`?)",
+};
+
+pub const UPDATE_TOOLS_START: Catalog = cat! {
+    en: "Updating tools installed by d (yt-dlp, ffmpeg, spotdl)...",
+    hu: "A d által telepített eszközök frissítése (yt-dlp, ffmpeg, spotdl)...",
+    de: "Von d installierte Tools werden aktualisiert (yt-dlp, ffmpeg, spotdl)...",
+    es: "Actualizando herramientas instaladas por d (yt-dlp, ffmpeg, spotdl)...",
+    it: "Aggiornamento degli strumenti installati da d (yt-dlp, ffmpeg, spotdl)...",
+    zh: "正在更新由 d 安装的工具（yt-dlp、ffmpeg、spotdl）...",
+    ru: "Обновление инструментов, установленных d (yt-dlp, ffmpeg, spotdl)...",
+    uk: "Оновлення інструментів, встановлених d (yt-dlp, ffmpeg, spotdl)...",
+};
+
+pub const UPDATE_TOOL_UPDATING: Catalog = cat! {
+    en: "Updating {tool}...",
+    hu: "{tool} frissítése...",
+    de: "{tool} wird aktualisiert...",
+    es: "Actualizando {tool}...",
+    it: "Aggiornamento di {tool}...",
+    zh: "正在更新 {tool}...",
+    ru: "Обновление {tool}...",
+    uk: "Оновлення {tool}...",
+};
+
+pub const UPDATE_TOOL_DONE: Catalog = cat! {
+    en: "{tool} updated.",
+    hu: "{tool} frissítve.",
+    de: "{tool} aktualisiert.",
+    es: "{tool} actualizado.",
+    it: "{tool} aggiornato.",
+    zh: "{tool} 已更新。",
+    ru: "{tool} обновлён.",
+    uk: "{tool} оновлено.",
+};
+
+pub const UPDATE_TOOL_SKIP: Catalog = cat! {
+    en: "{tool} is not installed — skipping.",
+    hu: "{tool} nincs telepítve — kihagyva.",
+    de: "{tool} ist nicht installiert — wird übersprungen.",
+    es: "{tool} no está instalado — omitiendo.",
+    it: "{tool} non è installato — ignorato.",
+    zh: "未安装 {tool} — 已跳过。",
+    ru: "{tool} не установлен — пропуск.",
+    uk: "{tool} не встановлено — пропуск.",
+};
+
+pub const UPDATE_TOOL_FAIL: Catalog = cat! {
+    en: "Failed to update {tool}: {error}",
+    hu: "Nem sikerült frissíteni: {tool}: {error}",
+    de: "{tool} konnte nicht aktualisiert werden: {error}",
+    es: "No se pudo actualizar {tool}: {error}",
+    it: "Impossibile aggiornare {tool}: {error}",
+    zh: "无法更新 {tool}：{error}",
+    ru: "Не удалось обновить {tool}: {error}",
+    uk: "Не вдалося оновити {tool}: {error}",
+};
+
+pub const UPDATE_TOOLS_DONE: Catalog = cat! {
+    en: "Managed tools are up to date.",
+    hu: "A kezelt eszközök naprakészek.",
+    de: "Verwaltete Tools sind aktuell.",
+    es: "Las herramientas gestionadas están actualizadas.",
+    it: "Gli strumenti gestiti sono aggiornati.",
+    zh: "托管工具已是最新。",
+    ru: "Управляемые инструменты обновлены.",
+    uk: "Керовані інструменти оновлено.",
+};
+
+pub const UPDATE_TOOLS_FAIL: Catalog = cat! {
+    en: "Tool update failed: {error}",
+    hu: "Eszközfrissítés sikertelen: {error}",
+    de: "Tool-Update fehlgeschlagen: {error}",
+    es: "Falló la actualización de herramientas: {error}",
+    it: "Aggiornamento strumenti non riuscito: {error}",
+    zh: "工具更新失败：{error}",
+    ru: "Не удалось обновить инструменты: {error}",
+    uk: "Не вдалося оновити інструменти: {error}",
 };
 
 // —— Git fix / update ————————————————————————————————————————————————
